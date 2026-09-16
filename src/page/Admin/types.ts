@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AdminAccountDetailResponse, AuditEventResponse, PermissionResponse, ProfileResponse, RoleResponse } from "../../auth/types";
 
-export type AdminSection = "overview" | "analytics" | "users" | "banned" | "roles" | "permissions" | "audits" | "emails" | "auth-methods" | "credits" | "patreon" | "changelog";
+export type AdminSection = "overview" | "analytics" | "users" | "banned" | "roles" | "permissions" | "audits" | "emails" | "auth-methods" | "credits" | "patreon" | "changelog" | "api-keys";
 export type RestrictionKindDraft = "ban" | "suspension";
 export type AuditViewMode = "readable" | "technical";
 export type AuditAccountSummary = NonNullable<AuditEventResponse["actor"]>;
@@ -55,6 +55,8 @@ export type AdminPermissions = {
   canUpdatePatreon: boolean;
   canReadChangelogs: boolean;
   canUpdateChangelogs: boolean;
+  canReadApiKeys: boolean;
+  canManageApiKeys: boolean;
 };
 
 export type AdminSectionItem = {

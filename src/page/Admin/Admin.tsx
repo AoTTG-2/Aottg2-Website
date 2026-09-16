@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiAward, FiBarChart2, FiFileText, FiGrid, FiHeart, FiKey, FiLogIn, FiMail, FiShield, FiSlash, FiUsers } from "react-icons/fi";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Spinner, TooltipProvider } from "@aottg2/ui";
+import { FiAward, FiBarChart2, FiFileText, FiGrid, FiHeart, FiKey, FiLogIn, FiMail, FiShield, FiSlash, FiTerminal, FiUsers } from "react-icons/fi";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ConfirmDialog, Spinner, TooltipProvider } from "@aottg2/ui";
 import { useAuth } from "../../auth/useAuth";
 import { AdminConfirmDialogs } from "./components/AdminConfirmDialogs";
+import { ApiKeyFormDialog } from "./components/ApiKeyFormDialog";
+import { ApiKeyRotateDialog } from "./components/ApiKeyRotateDialog";
+import { ApiKeySecretDialog } from "./components/ApiKeySecretDialog";
 import { AdminSidebar } from "./components/AdminSidebar";
 import { AssignRolesDialog } from "./components/AssignRolesDialog";
 import { BatchBanDialog } from "./components/BatchBanDialog";
@@ -15,6 +18,7 @@ import { UserDetailDialog } from "./components/UserDetailDialog";
 import { useAccountActions } from "./hooks/useAccountActions";
 import { useAdminAudits } from "./hooks/useAdminAudits";
 import { useAdminAnalytics } from "./hooks/useAdminAnalytics";
+import { useAdminApiKeys } from "./hooks/useAdminApiKeys";
 import { useAdminAuthMethods } from "./hooks/useAdminAuthMethods";
 import { useAdminCatalogs } from "./hooks/useAdminCatalogs";
 import { useAdminChangelogs } from "./hooks/useAdminChangelogs";
@@ -28,6 +32,7 @@ import { useUserColumns } from "./hooks/useUserColumns";
 import { useUserPatreonActions } from "./hooks/useUserPatreonActions";
 import { AuthMethodsSection } from "./sections/AuthMethodsSection";
 import { AnalyticsSection } from "./sections/AnalyticsSection";
+import { ApiKeysSection } from "./sections/ApiKeysSection";
 import { AuditsSection } from "./sections/AuditsSection";
 import { ChangelogSection } from "./sections/ChangelogSection";
 import { CreditsSection } from "./sections/CreditsSection";
@@ -59,6 +64,7 @@ export default function Admin() {
     { id: "credits", label: "Credits", icon: <FiAward />, visible: permissions.canReadCredits },
     { id: "patreon", label: "Patreon", icon: <FiHeart />, visible: permissions.canReadPatreon },
     { id: "changelog", label: "Changelog", icon: <FiFileText />, visible: permissions.canReadChangelogs },
+    { id: "api-keys", label: "API keys", icon: <FiTerminal />, visible: permissions.canReadApiKeys },
   ], [permissions]);
   const visibleSectionItems = useMemo(() => sectionItems.filter((item) => item.visible), [sectionItems]);
 
@@ -71,6 +77,7 @@ export default function Admin() {
   const credits = useAdminCredits(permissions.canReadCredits, permissions.canUpdateCredits, permissions.canReadUsers, permissions.canReadAudits, section, audits.refetchAudits);
   const patreonCatalog = usePatreonCatalog(permissions.canReadPatreon, permissions.canUpdatePatreon, permissions.canReadAudits, section, audits.refetchAudits);
   const changelogs = useAdminChangelogs(permissions.canReadChangelogs, permissions.canUpdateChangelogs, permissions.canReadAudits, section, audits.refetchAudits);
+  const apiKeys = useAdminApiKeys(permissions.canReadApiKeys, permissions.canManageApiKeys, permissions.canReadAudits, section, audits.refetchAudits);
   const roleActions = useRoleActions(permissions.canUpdateRolePermissions, catalogs.refetchRoles);
   const accountActions = useAccountActions({
     canAssignUserRoles: permissions.canAssignUserRoles,
@@ -162,6 +169,7 @@ export default function Admin() {
             {section === "credits" ? <CreditsSection canReadUsers={permissions.canReadUsers} canUpdate={permissions.canUpdateCredits} draft={credits.draft} error={credits.error} loading={credits.loading} saving={credits.saving} userResults={credits.userResults} userSearch={credits.userSearch} userSearchLoading={credits.userSearchLoading} onAddCategory={credits.addCategory} onAddGroup={credits.addGroup} onDeleteCategory={credits.removeCategory} onDeleteGroup={credits.deleteGroup} onDraft={credits.setDraft} onMoveCategory={credits.moveCategory} onMoveGroup={credits.moveGroup} onRefresh={credits.refresh} onReorderCategory={credits.reorderCategory} onReorderGroup={credits.reorderGroup} onSave={() => void credits.save()} onSearchUsers={() => void credits.searchUsers()} onSetCategoryDescription={credits.setCategoryDescription} onSetCategoryName={credits.setCategoryName} onSetGroupDescription={credits.setGroupDescription} onSetGroupTitle={credits.setGroupTitle} onSetUserSearch={credits.setUserSearch} /> : null}
             {section === "patreon" ? <PatreonSection canUpdatePatreon={permissions.canUpdatePatreon} labelsJson={patreonCatalog.patreonTierLabelsJson} labelsSaving={patreonCatalog.patreonTierLabelsSaving} onLabelsJson={patreonCatalog.setPatreonTierLabelsJson} onRefresh={patreonCatalog.refetchPatreon} onSaveLabels={() => void patreonCatalog.savePatreonTierLabels()} tiers={patreonCatalog.patreonTiers} tiersError={patreonCatalog.patreonTiersError} tiersLoading={patreonCatalog.patreonTiersLoading} /> : null}
             {section === "changelog" ? <ChangelogSection canUpdate={permissions.canUpdateChangelogs} contentMarkdown={changelogs.contentMarkdown} entries={changelogs.entries} error={changelogs.error} loading={changelogs.loading} saving={changelogs.saving} selected={changelogs.selected} version={changelogs.version} onContentMarkdown={changelogs.setContentMarkdown} onDeleteDraft={() => void changelogs.deleteDraft()} onNewDraft={changelogs.newDraft} onPublish={() => void changelogs.publish()} onRefresh={changelogs.refresh} onSave={() => void changelogs.save()} onSelect={changelogs.selectEntry} onUnpublish={() => void changelogs.unpublish()} onVersion={changelogs.setVersion} /> : null}
+            {section === "api-keys" ? <ApiKeysSection canManage={permissions.canManageApiKeys} error={apiKeys.error} keys={apiKeys.keys} loading={apiKeys.loading} saving={apiKeys.saving} onClearExpiry={(key) => void apiKeys.clearExpiry(key)} onCreate={apiKeys.openCreate} onDelete={apiKeys.setDeleteTarget} onEdit={apiKeys.openEdit} onRefresh={apiKeys.refetchKeys} onRevoke={apiKeys.setRevokeTarget} onRotate={apiKeys.openRotate} /> : null}
             {section === "audits" ? <AuditsSection accountFilter={audits.auditAccountFilter} accountLookup={audits.auditAccountLookup} auditViewMode={audits.auditViewMode} auditsError={audits.auditsError} auditsLoading={audits.auditsLoading} auditsPage={audits.auditsPage} auditsPageCount={audits.auditsPageCount} auditsPageSize={audits.auditsPageSize} auditsTotal={audits.auditsTotal} eventType={audits.auditEventType} events={audits.auditEvents} loadingUserSearch={audits.auditUserSearchLoading} onApplyUserSearch={audits.applyAuditAccountSearch} onEventType={audits.setAuditEventType} onPage={audits.setAuditsPage} onPageSize={audits.setAuditsPageSize} onRefresh={audits.refetchAudits} onResetFilters={audits.resetAuditFilters} onViewMode={audits.setAuditViewMode} roles={catalogs.roles} userSearch={audits.auditUserSearch} /> : null}
           </section>
         </div>
@@ -173,6 +181,11 @@ export default function Admin() {
         <AssignRolesDialog actionLoading={actionLoading} canAssignUserRoles={permissions.canAssignUserRoles} canRemoveUserRoles={permissions.canRemoveUserRoles} roleDraft={accountActions.roleDraft} roles={catalogs.roles} user={accountActions.assignUser} onRoleDraft={accountActions.setRoleDraft} onSave={() => void accountActions.saveRoles()} onUser={accountActions.setAssignUser} />
         <PatreonUserDialog actionLoading={actionLoading} amountDraft={patreonActions.patreonAmountDraft} customTier={patreonActions.patreonCustomTier} onAddCustomTier={patreonActions.addCustomPatreonTier} onAmountDraft={patreonActions.setPatreonAmountDraft} onClearOverrideUser={patreonActions.setClearPatreonOverrideUser} onCustomTier={patreonActions.setPatreonCustomTier} onLoadCatalog={() => void patreonCatalog.loadPatreonCatalog()} onSave={() => void patreonActions.savePatreonTiers()} onStatusDraft={patreonActions.setPatreonStatusDraft} onTierDraft={patreonActions.setPatreonTierDraft} onUser={patreonActions.setPatreonUser} patreonTiers={patreonCatalog.patreonTiers} statusDraft={patreonActions.patreonStatusDraft} tierDraft={patreonActions.patreonTierDraft} tiersError={patreonCatalog.patreonTiersError} tiersLoading={patreonCatalog.patreonTiersLoading} user={patreonActions.patreonUser} />
         <RoleDialog actionLoading={actionLoading} canReadRolePermissions={permissions.canReadRolePermissions} canUpdateRolePermissions={permissions.canUpdateRolePermissions} description={roleActions.roleDescription} displayName={roleActions.roleDisplayName} editingRoleName={roleActions.editingRole?.name} mode={roleActions.roleFormMode} name={roleActions.roleName} permissions={catalogs.permissions} rolePermissions={roleActions.rolePermissions} onDescription={roleActions.setRoleDescription} onDisplayName={roleActions.setRoleDisplayName} onMode={roleActions.setRoleFormMode} onName={roleActions.setRoleName} onRolePermissions={roleActions.setRolePermissions} onSave={() => void roleActions.saveRole()} />
+        <ApiKeyFormDialog editingKey={apiKeys.editingKey} expiresInDays={apiKeys.expiresInDays} mode={apiKeys.formMode} name={apiKeys.name} saving={apiKeys.saving} onExpiresInDays={apiKeys.setExpiresInDays} onMode={apiKeys.setFormMode} onName={apiKeys.setName} onSave={() => void apiKeys.saveForm()} />
+        <ApiKeyRotateDialog graceMinutes={apiKeys.graceMinutes} rotatingKey={apiKeys.rotatingKey} saving={apiKeys.saving} onClose={() => apiKeys.setRotatingKey(null)} onConfirm={() => void apiKeys.confirmRotate()} onGraceMinutes={apiKeys.setGraceMinutes} />
+        <ApiKeySecretDialog revealed={apiKeys.revealed} onClose={() => apiKeys.setRevealed(null)} />
+        <ConfirmDialog open={apiKeys.revokeTarget !== null} onOpenChange={(open) => !open && apiKeys.setRevokeTarget(null)} title={`Revoke ${apiKeys.revokeTarget?.name ?? "API key"}?`} description="The key stops working immediately. Anything using it will start getting 401 responses." confirmLabel="Revoke key" destructive onConfirm={() => void apiKeys.confirmRevoke()} />
+        <ConfirmDialog open={apiKeys.deleteTarget !== null} onOpenChange={(open) => !open && apiKeys.setDeleteTarget(null)} title={`Delete ${apiKeys.deleteTarget?.name ?? "API key"}?`} description="The key is removed permanently. This cannot be undone." confirmLabel="Delete key" destructive onConfirm={() => void apiKeys.confirmDelete()} />
         <AdminConfirmDialogs clearPatreonOverrideUser={patreonActions.clearPatreonOverrideUser} deleteRoleTarget={roleActions.deleteRoleTarget} deleteUser={accountActions.deleteUser} onClearPatreonOverride={() => void patreonActions.clearPatreonOverride()} onClearPatreonOverrideUser={patreonActions.setClearPatreonOverrideUser} onDeleteRole={() => void roleActions.confirmDeleteRole()} onDeleteRoleTarget={roleActions.setDeleteRoleTarget} onDeleteUser={() => void accountActions.confirmDelete()} onDeleteUserTarget={accountActions.setDeleteUser} />
       </main>
     </TooltipProvider>

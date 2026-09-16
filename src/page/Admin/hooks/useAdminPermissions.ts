@@ -43,6 +43,8 @@ export function useAdminPermissions(profile: ProfileResponse | null): AdminPermi
       canUpdatePatreon: isAdmin && can("patreon.update"),
       canReadChangelogs: can("changelogs.read"),
       canUpdateChangelogs: can("changelogs.update"),
+      canReadApiKeys: can("api_keys.read"),
+      canManageApiKeys: can("api_keys.manage"),
     };
   }, [profile]);
 }

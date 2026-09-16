@@ -10,4 +10,5 @@ export const ADMIN_ACCESS_PERMISSIONS = [
   "credits.read",
   "patreon.read",
   "changelogs.read",
+  "api_keys.read",
 ] as const;
